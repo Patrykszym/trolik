@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Walentynka 💘</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd1dc, #fff0f5);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+
+    /* 💖 SERDUSZKOWE POLE */
+    .card{
+      position:relative;
+      background:white;
+      padding:42px 32px 60px;
+      width:min(720px, 95%);
+      text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.18);
+
+      border-radius:
+        50% 50% 45% 45% /
+        45% 45% 55% 55%;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(28px, 4vw, 44px);
+    }
+
+    /* 🐻 WIĘKSZY MIŚ */
+    .bear{
+      margin:22px auto 14px;
+      width:380px;        /* ⬅️ POWIĘKSZONY */
+      max-width:90%;
+      display:block;
+    }
+
+    p{
+      margin:10px 0 20px;
+      opacity:.8;
+    }
+
+    .actions{
+      display:flex;
+      gap:16px;
+      justify-content:center;
+      margin-top:20px;
+      position:relative;
+      min-height:140px;
+    }
+
+    button{
+      border:0;
+      border-radius:999px;
+      padding:14px 26px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    #yesBtn{
+      background:linear-gradient(180deg,#ff4d6d,#ff2d55);
+      color:white;
+      transform:scale(var(--yesScale,1)) translateY(35px);
+      transition:transform .15s ease;
+    }
+
+    #noBtn{
+      background:#e5e7eb;
+      color:#111827;
+      position:absolute;
+      left:50%;
+      transform:translateX(90px);
+    }
+
+    /* 🔢 LICZNIK W LEWYM DOLNYM ROGU */
+    .counter{
+      position:absolute;
+      left:20px;
+      bottom:18px;
+      font-size:18px;
+      font-weight:700;
+      opacity:.55;
+    }
+
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background:rgba(255,255,255,.6);
+      backdrop-filter:blur(10px);
+    }
+    .overlay.show{ display:grid; }
+
+    .modal{
+      background:white;
+      padding:30px 26px;
+      border-radius:26px;
+      text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.2);
+    }
+
+    .modal h2{
+      font-size:clamp(28px,4vw,46px);
+      margin:0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="card">
+    <h1>Czy zostaniesz moją Walentynką? 💘</h1>
+
+    <img
+      class="bear"
+      src="https://gifdb.com/images/high/cute-love-bear-i-love-you-xa4rf40i5cj3xrlg.webp"
+      alt="Cute love bear"
+    />
+
+    <p>Jedna odpowiedź jest zdecydowanie lepsza… 😘</p>
+
+    <div class="actions">
+      <button id="yesBtn">TAK 💖</button>
+      <button id="noBtn">NIE 😠</button>
+    </div>
+
+    <div class="counter" id="counter" >Próby „NIE”: 0</div>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>HiHi! 🥰</h2>
+      <p>No niestety troliku nie miałaś wyjścia😂</p>
+      <h1>KOCHAM CIĘ ❤️</h1>
+    </div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const counter = document.getElementById("counter");
+    const overlay = document.getElementById("overlay");
+
+    let attempts = 0;
+    let activated = false;
+
+    function moveNo(){
+      const padding = 20;
+      const bw = noBtn.offsetWidth;
+      const bh = noBtn.offsetHeight;
+
+      const maxX = window.innerWidth - bw - padding;
+      const maxY = window.innerHeight - bh - padding;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    }
+
+    function growYes(){
+      const scale = Math.min(1 + attempts * 0.15, 2.4);
+      yesBtn.style.setProperty("--yesScale", scale);
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      const dist = Math.hypot(cx - e.clientX, cy - e.clientY);
+
+      if (dist < 120) {
+        if (!activated) {
+          activated = true;
+          noBtn.style.position = "fixed";
+        }
+        attempts++;
+        counter.textContent = `Próby „NIE”: ${attempts}`;
+        growYes();
+        moveNo();
+      }
+    });
+
+    noBtn.addEventListener("click", e => e.preventDefault());
+
+    yesBtn.addEventListener("click", () => {
+      overlay.classList.add("show");
+    });
+  </script>
+
+</body>
+</html>
